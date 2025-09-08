@@ -226,7 +226,7 @@ namespace LogMerge
 			this.button2.Name = "button2";
 			this.button2.Size = new System.Drawing.Size(75, 21);
 			this.button2.TabIndex = 4;
-			this.button2.Text = "Sort";
+			this.button2.Text = "Sort_2";
 			this.button2.UseVisualStyleBackColor = true;
 			this.button2.Click += new System.EventHandler(this.OnSort_2_Click);
 			// 

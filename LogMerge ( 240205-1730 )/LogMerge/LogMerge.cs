@@ -18,7 +18,9 @@ namespace LogMerge
 		#region class constants
 		const string DEF_FILE_Path = @"C:\Users\suhunkim\Desktop\4Log";
 
-		const string DEF_FILE_NAME = "csvLog.csv";
+		const string DEF_CREATE_FILE_NAME = "csvLog.csv";
+
+		const int DEF_COLUMN_COUNT = 8;
 		#endregion
 
 		#region class members
@@ -75,7 +77,7 @@ namespace LogMerge
 		/// <summary>
 		/// 
 		/// </summary>
-		private void CreateExcel(DataTable dt, string filename = DEF_FILE_NAME)
+		private void CreateExcel(DataTable dt, string filename = DEF_CREATE_FILE_NAME)
 		{
 			try
 			{
@@ -83,15 +85,14 @@ namespace LogMerge
 				SaveFileDialog saveFileDialog = new SaveFileDialog();
 				saveFileDialog.Filter = "csv File|*.csv";
 
-				if (CheckFileLocked(DEF_FILE_NAME))
+				if (CheckFileLocked(DEF_CREATE_FILE_NAME))
 				{
 					//파일이 열려있음
 					MessageBox.Show("File Opend", "Warning");
 					return;
 				}
 
-				StreamWriter sw = new StreamWriter(DEF_FILE_NAME);
-
+				StreamWriter sw = new StreamWriter(DEF_CREATE_FILE_NAME);
 				StringBuilder sb = new StringBuilder();
 
 				foreach (DataRow row in dt.Rows)
@@ -106,7 +107,7 @@ namespace LogMerge
 				string sNewFileName = DateTime.Now.ToString("yyyyMMdd_HHmmss");
 
 				//선택 폴더와 같은 위치에 Excel파일 복사		//Config - option에서 Path 읽어오기
-				File.Copy(DEF_FILE_NAME, string.Format("{0}\\..\\{1}{2}", m_FolderPath, sNewFileName, @".csv"));
+				File.Copy(DEF_CREATE_FILE_NAME, string.Format("{0}\\..\\{1}{2}", m_FolderPath, sNewFileName, @".csv"));
 
 			}
 			catch (Exception ex)
@@ -231,17 +232,15 @@ namespace LogMerge
 				return;
 			}
 
-			Stopwatch t2 = new Stopwatch();
-			t2.Start();
-			//dt = SortDataTable(dt);
+			//Stopwatch t2 = new Stopwatch();
+			//t2.Start();
+			//t2.Stop();
 
-			//dt.DefaultView.Sort = "Column0";
-
+			//Sort
 			DataView dv = new DataView(dt);
 			dv.Sort = "Column0 ASC";
 			dt = dv.ToTable();
 
-			t2.Stop();
 
 			CreateExcel(dt);
 
@@ -444,15 +443,12 @@ namespace LogMerge
 		/// </summary>
 		private DataTable ReadCsv()
 		{
+				// #1 ReadAllLines && DataTable Row Add - 빠른 방법 (ReadLine 보다 2배 가량 빠른 속도)
 			try
 			{
-
-				// #1 ReadAllLines && DataTable Row Add - 빠른 방법 (ReadLine 보다 2배 가량 빠른 속도)
 				DataTable dt = new DataTable();
 
-
-				//for (int i = 0; i < 200; i++)
-				for (int i = 0; i < 10; i++)
+				for (int i = 0; i < DEF_COLUMN_COUNT; i++)
 				{
 					dt.Columns.Add(string.Format("Column{0}", i));
 				}
@@ -462,22 +458,7 @@ namespace LogMerge
 					foreach (string line in File.ReadAllLines(filename))
 					{
 						string[] parts = line.Split(',');
-						//if (dt.Rows.Count == 0)
-						//{
-						//	for (int i = 0; i < parts.Length; i++)
-						//	{
-						//		dt.Columns.Add(string.Format("Column{0}", i));
-						//	}
-						//}
-						//240705 shkim 파일 용량따라 oom 발생 가능.. 용량제한 or 클리어필요		System.OutOfMemoryException
-						//dt.Rows.Add(new object[] { parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], parts[6], parts[7], });
-						//for (int i = 0; i < parts.Length; i++)
-						{
-							//dt.Rows.Add(new object[] { parts[i] });
-							dt.Rows.Add(parts);
-						}
-
-
+						dt.Rows.Add(parts);
 					}
 				}
 				return dt;
